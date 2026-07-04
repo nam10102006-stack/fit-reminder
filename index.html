@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fit Reminder 30 Ngày</title>
+  <meta name="theme-color" content="#1f7a4d" />
+  <style>
+    :root{--bg:#f4fbf6;--card:#fff;--main:#1f7a4d;--dark:#163526;--muted:#607268;--soft:#dff3e8;--warn:#ffefd6}
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#e9f8ef,#f7fbf8);color:var(--dark)}
+    .wrap{max-width:720px;margin:auto;padding:18px 14px 80px}.hero{background:linear-gradient(135deg,#1f7a4d,#34a36c);color:#fff;border-radius:24px;padding:22px;box-shadow:0 10px 28px #1f7a4d30}
+    h1{font-size:28px;margin:0 0 8px}.hero p{margin:0;opacity:.92}.row{display:flex;gap:10px;margin:14px 0;align-items:center;justify-content:space-between}.pill{background:#ffffff26;border:1px solid #ffffff55;padding:8px 12px;border-radius:999px;font-weight:700}
+    .card{background:var(--card);border-radius:22px;margin-top:14px;padding:18px;box-shadow:0 8px 22px #16352614}.card h2{font-size:20px;margin:0 0 12px;display:flex;align-items:center;gap:8px}.item{padding:12px;border-radius:16px;background:#f5faf7;margin:8px 0;line-height:1.45}.item b{color:var(--main)}
+    button,select{border:0;border-radius:16px;padding:12px 14px;font-weight:800;font-size:15px}button{background:var(--main);color:white;box-shadow:0 6px 16px #1f7a4d30}button.secondary{background:var(--soft);color:var(--dark);box-shadow:none}select{background:#fff;color:var(--dark);border:1px solid #d7e7de;width:100%}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.note{background:var(--warn);padding:14px;border-radius:18px;color:#5f4316;line-height:1.45}.small{font-size:13px;color:var(--muted);line-height:1.45}.bottom{position:fixed;left:0;right:0;bottom:0;background:#ffffffd9;backdrop-filter:blur(12px);border-top:1px solid #e0e9e4;padding:10px 14px}.bottom .grid{max-width:720px;margin:auto}.done{background:#eaf8ef;border-left:5px solid var(--main)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="row"><div><h1>Fit Reminder</h1><p>Thực đơn 200k/tuần + lịch tập 30 ngày</p></div><div class="pill" id="dayPill">Ngày 1</div></div>
+      <p id="todayText"></p>
+    </section>
+
+    <div class="card">
+      <h2>📅 Chọn ngày</h2>
+      <select id="daySelect"></select>
+      <div class="grid" style="margin-top:10px"><button class="secondary" id="prevBtn">← Ngày trước</button><button id="nextBtn">Ngày tiếp →</button></div>
+    </div>
+
+    <div class="card"><h2>🍱 Thực đơn hôm nay</h2><div id="mealBox"></div></div>
+    <div class="card"><h2>🏃 Bài tập hôm nay</h2><div id="workoutBox"></div></div>
+    <div class="card"><h2>✅ Theo dõi</h2><button id="doneBtn">Đánh dấu đã hoàn thành hôm nay</button><div id="status" class="item" style="display:none"></div></div>
+    <div class="card"><h2>🔔 Nhắc nhở</h2><div class="note">Web app mở từ file không thể tự bật thông báo nền như APK. Cách thay thế: đặt báo thức điện thoại lúc <b>7:00</b> ăn sáng và <b>18:30</b> tập luyện.</div><p class="small">Muốn dùng như app: mở bằng Chrome → bấm dấu ⋮ → “Thêm vào màn hình chính”.</p></div>
+  </div>
+  <div class="bottom"><div class="grid"><button class="secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})">Lên đầu</button><button onclick="alert('Cố lên đạo hữu. Mỡ không biến mất, nó đang bị bạn trục xuất từng ngày 🥷')">Động lực</button></div></div>
+<script>
+const meals=[
+['Sáng: 2 trứng luộc + 1 củ khoai lang','Trưa: 1 bát cơm nhỏ + đậu phụ + rau luộc','Xế: 1 quả chuối','Tối: 2 trứng hoặc nửa bìa đậu phụ + canh rau'],
+['Sáng: 1 củ khoai lang + 1 trứng','Trưa: cơm nhỏ + trứng chiên ít dầu + rau','Xế: chuối hoặc nước lọc nhiều','Tối: đậu phụ luộc/sốt cà chua ít dầu + rau'],
+['Sáng: 2 trứng + dưa leo','Trưa: cơm nhỏ + đậu phụ + bắp cải luộc','Xế: 1 quả chuối','Tối: trứng luộc + rau xanh'],
+['Sáng: khoai lang + 1 trứng','Trưa: cơm nhỏ + 2 trứng + rau','Xế: chuối','Tối: đậu phụ + canh cải'],
+['Sáng: 2 trứng luộc','Trưa: cơm nhỏ + đậu phụ + rau muống luộc','Xế: chuối','Tối: khoai lang + trứng'],
+['Sáng: khoai lang + nước lọc','Trưa: cơm nhỏ + trứng + rau','Xế: chuối','Tối: đậu phụ + rau luộc'],
+['Sáng: 2 trứng + khoai lang','Trưa: cơm nhỏ + đậu phụ + canh rau','Xế: chuối','Tối: ăn nhẹ: trứng/đậu phụ + rau']
+];
+const workouts=[
+'Đi bộ nhanh 40 phút. Squat 3x15, chống đẩy 3x10, plank 3x30 giây.',
+'Chạy chậm 20 phút. Gập bụng 3x15, nâng chân 3x15, giãn cơ.',
+'Đi bộ nhanh 45 phút. Tập nhẹ vai, cổ tay, hông 10 phút.',
+'Squat 4x15, lunge 3x12 mỗi chân, plank 3x40 giây, đi bộ 20 phút.',
+'Chạy/đi bộ nhanh 30 phút. Chống đẩy 4x10, plank 3x45 giây.',
+'Đi bộ hoặc đạp xe 60 phút. Giãn cơ kỹ.',
+'Nghỉ chủ động: đi bộ nhẹ 30 phút, ngủ sớm.',
+'Chạy 35 phút. Squat 4x20, chống đẩy 4x12.',
+'Đi bộ nhanh 50 phút. Plank 4x45 giây.',
+'Tập toàn thân: squat 4x20, lunge 4x12, mountain climber 3x30 giây.',
+'Chạy chậm 35 phút + gập bụng 4x15.',
+'Đi bộ nhanh 45 phút + chống đẩy 4x12.',
+'Tập chân: squat 5x15, lunge 4x15, plank 4x45 giây.',
+'Nghỉ chủ động: đi bộ nhẹ 30 phút.',
+'Chạy 40 phút. Squat 5x20, chống đẩy 5x12.',
+'HIIT nhẹ: jumping jack 4x40, mountain climber 4x30 giây, plank 3x1 phút.',
+'Đi bộ nhanh 60 phút.',
+'Tập toàn thân: burpee 3x8, squat 5x20, chống đẩy 5x15.',
+'Chạy 40 phút + gập bụng 4x20.',
+'Đạp xe/đi bộ 60 phút + giãn cơ.',
+'Nghỉ chủ động: đi bộ 30 phút.',
+'Chạy 45 phút. Squat 5x25, plank 3x1 phút.',
+'HIIT: jumping jack 4x50, burpee 4x10, mountain climber 4x40 giây.',
+'Đi bộ nhanh 60 phút + chống đẩy 5x15.',
+'Tập chân và bụng: squat 5x25, lunge 4x15, nâng chân 4x15.',
+'Chạy 45-60 phút tùy sức.',
+'Tập toàn thân: burpee 4x10, plank 4x1 phút, squat 5x25.',
+'Nghỉ chủ động: đi bộ nhẹ 30 phút.',
+'Chạy/đi bộ nhanh 60 phút. Kết thúc bằng giãn cơ 10 phút.',
+'Tổng kết: đi bộ 45 phút, chụp cân nặng, đo vòng bụng, chuẩn bị tháng tiếp theo.'
+];
+let day=Number(localStorage.getItem('fit_day')||1);
+const select=document.getElementById('daySelect'); for(let i=1;i<=30;i++){let o=document.createElement('option');o.value=i;o.textContent='Ngày '+i;select.appendChild(o)}
+function render(){ day=Math.min(30,Math.max(1,day)); localStorage.setItem('fit_day',day); select.value=day; document.getElementById('dayPill').textContent='Ngày '+day; document.getElementById('todayText').textContent='Bạn đang ở ngày '+day+'/30. Cứ đều tay, cơ thể sẽ trả lời.'; let m=meals[(day-1)%7]; document.getElementById('mealBox').innerHTML=m.map(x=>'<div class="item">'+x+'</div>').join(''); document.getElementById('workoutBox').innerHTML='<div class="item">'+workouts[day-1]+'</div>'; let done=localStorage.getItem('done_'+day); let s=document.getElementById('status'); s.style.display=done?'block':'none'; s.className='item done'; s.textContent=done?'Đã hoàn thành ngày '+day+' ✅':'';}
+select.onchange=()=>{day=Number(select.value);render()}; document.getElementById('prevBtn').onclick=()=>{day--;render()}; document.getElementById('nextBtn').onclick=()=>{day++;render()}; document.getElementById('doneBtn').onclick=()=>{localStorage.setItem('done_'+day,'1');render()}; render();
+</script>
+</body>
+</html>
